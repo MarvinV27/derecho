@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BLACKSHOP — Artículos Deportivos</title>
+
+  <!-- Fuente -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#0b1220;
+      --bg-soft:#101a2e;
+      --card:#0f1b33;
+      --text:#eaf2ff;
+      --muted:#9bb0cf;
+      --brand:#2dd4bf; /* menta */
+      --brand-2:#60a5fa; /* azul */
+      --danger:#ef4444;
+      --ok:#22c55e;
+      --shadow: 0 8px 30px rgba(0,0,0,.25);
+      --radius: 16px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+      color:var(--text);
+      background: radial-gradient(1200px 600px at 80% -10%, #123, transparent),
+                  linear-gradient(180deg, var(--bg) 0%, #0b1426 100%);
+      background-attachment: fixed;
+    }
+
+    /* Header */
+    .topbar{
+      position:sticky; top:0; z-index:40;
+      backdrop-filter: saturate(180%) blur(14px);
+      background:rgba(11,18,32,.7);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .container{width:min(1200px, 92%); margin-inline:auto;}
+    .nav{display:flex; align-items:center; gap:16px; padding:14px 0;}
+    .brand{display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--text);}
+    .brand-logo{width:44px; height:44px; border-radius:12px; background:#050a16; display:grid; place-items:center; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);}
+    .brand-logo img{max-width:80%; height:auto}
+    .brand-name{font-weight:800; letter-spacing:.5px}
+    .nav-fill{flex:1}
+    .searchbar{position:relative; max-width:520px; width:100%;}
+    .searchbar input{
+      width:100%; background:var(--bg-soft); color:var(--text);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:999px; padding:12px 44px; outline:none; transition:.2s border-color;
+    }
+    .searchbar input::placeholder{color:var(--muted)}
+    .searchbar svg{position:absolute; top:50%; transform:translateY(-50%); width:20px; height:20px; color:var(--muted)}
+    .searchbar .i-left{left:14px}
+    .searchbar .i-right{right:14px; cursor:pointer}
+    .btn-icon{
+      background:var(--bg-soft); border:1px solid rgba(255,255,255,.08);
+      color:var(--text); border-radius:12px; padding:10px 12px; cursor:pointer;
+      display:inline-flex; align-items:center; gap:10px;
+    }
+    .cart-btn{position:relative}
+    .badge{
+      position:absolute; top:-6px; right:-6px; background:var(--brand); color:#001018;
+      font-weight:800; font-size:12px; line-height:1; padding:4px 7px; border-radius:999px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Hero */
+    .hero{display:grid; grid-template-columns: 1.1fr .9fr; gap:28px; align-items:center; padding:28px 0 16px;}
+    .hero-card{
+      background:
+        radial-gradient(600px 200px at 20% 0%, rgba(96,165,250,.25), transparent 60%),
+        radial-gradient(700px 240px at 100% 0%, rgba(45,212,191,.18), transparent 60%),
+        linear-gradient(180deg, #0f1a31, #0b1529);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      padding:32px; box-shadow: var(--shadow); position:relative; overflow:hidden; min-height: 260px;
+    }
+    .hero h1{font-size: clamp(28px, 3.8vw, 48px); margin:0 0 8px; letter-spacing:.2px}
+    .hero p{color:var(--muted); margin:0 0 18px}
+    .hero .cta{display:flex; gap:12px; flex-wrap:wrap;}
+    .btn{
+      background:linear-gradient(135deg, var(--brand), var(--brand-2));
+      color:#001018; border:none; border-radius:12px; padding:12px 18px; font-weight:800; cursor:pointer;
+      box-shadow:0 10px 24px rgba(96,165,250,.25), inset 0 0 0 1px rgba(255,255,255,.15);
+    }
+    .btn.alt{background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.14);}
+
+    .hero-art{background:linear-gradient(180deg,#0f1a31,#0b1529);
+      border:1px solid rgba(255,255,255,.06); border-radius: var(--radius);
+      display:grid; place-items:center; padding:16px; box-shadow: var(--shadow);}
+    .hero-art img{width:100%; height:auto; object-fit:contain; filter: drop-shadow(0 18px 40px rgba(0,0,0,.45));}
+
+    /* Filtros */
+    .toolbar{display:flex; align-items:center; justify-content:space-between; gap:14px; margin:18px 0 8px;}
+    .chips{display:flex; gap:10px; flex-wrap:wrap}
+    .chip{
+      padding:8px 12px; border-radius:999px; background:var(--bg-soft);
+      border:1px solid rgba(255,255,255,.08); color:var(--muted); cursor:pointer; font-weight:600;
+    }
+    .chip.active{color:#001018; background:var(--brand); border-color:transparent}
+
+    /* Grid productos */
+    .grid{display:grid; gap:16px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));}
+    .card{
+      background: var(--card);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:16px; padding:14px; box-shadow: var(--shadow);
+      display:flex; flex-direction:column; gap:10px; transition:.2s transform, .2s box-shadow;
+    }
+    .card:hover{transform: translateY(-2px)}
+    .thumb{aspect-ratio: 4 / 3; border-radius:12px; overflow:hidden; background:#0a1426; display:grid; place-items:center;}
+    .thumb img{width:100%; height:100%; object-fit:contain}
+    .title{font-weight:700; font-size:15px; line-height:1.35; min-height:40px}
+    .meta{display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .price{font-weight:800; font-size:18px; letter-spacing:.2px}
+    .actions{display:flex; gap:8px}
+    .btn-sm{padding:9px 12px; border-radius:10px; border:1px solid rgba(255,255,255,.12); background:#0c1730; color:var(--text); cursor:pointer}
+    .btn-primary{background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#001018; border:none; font-weight:800}
+
+    /* Cart Drawer */
+    .drawer{
+      position:fixed; inset:0 0 0 auto; width:min(440px, 100%); transform:translateX(100%);
+      background: #0d1830; border-left:1px solid rgba(255,255,255,.08);
+      transition: transform .25s ease; z-index:50; display:flex; flex-direction:column;
+    }
+    .drawer.open{transform:translateX(0)}
+    .drawer-header{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px;
+      border-bottom:1px solid rgba(255,255,255,.08); background:rgba(255,255,255,.02);}
+    .drawer-body{padding:12px 14px; overflow:auto; flex:1; display:flex; flex-direction:column; gap:12px}
+    .empty{color:var(--muted); text-align:center; margin-top:10%}
+    .cart-item{
+      display:grid; grid-template-columns:64px 1fr auto; gap:12px; align-items:center;
+      border:1px solid rgba(255,255,255,.06); border-radius:12px; padding:8px; background:#0a152c;
+    }
+    .cart-item img{width:64px; height:64px; object-fit:contain; background:#041024; border-radius:8px}
+    .ci-title{font-weight:700; font-size:14px}
+    .qty{display:flex; align-items:center; gap:6px; border:1px solid rgba(255,255,255,.12);
+      border-radius:999px; padding:4px 8px; background:#09142a;}
+    .qty button{background:transparent; border:none; color:var(--text); font-weight:800; cursor:pointer}
+    .ci-right{display:flex; flex-direction:column; align-items:end; gap:6px}
+    .ci-price{font-weight:800}
+    .remove{color:var(--danger); background:transparent; border:none; cursor:pointer}
+    .drawer-footer{border-top:1px solid rgba(255,255,255,.08); padding:14px; display:grid; gap:10px; background:rgba(255,255,255,.02);}
+    .sum-row{display:flex; align-items:center; justify-content:space-between; font-weight:700}
+    .checkout{padding:12px; border-radius:12px; border:none; font-weight:800; cursor:pointer;
+      background:linear-gradient(135deg, var(--brand), var(--brand-2)); color:#001018}
+    .note{color:var(--muted); font-size:12px}
+
+    /* Modal Quick View */
+    .modal{position:fixed; inset:0; display:none; place-items:center; z-index:60; background:rgba(3,10,22,.66); backdrop-filter: blur(2px);}
+    .modal.open{display:grid}
+    .modal-card{width:min(880px, 92%); background:#0d1830; border:1px solid rgba(255,255,255,.08);
+      border-radius:20px; box-shadow: var(--shadow); overflow:hidden;}
+    .modal-inner{display:grid; grid-template-columns: 1fr 1.1fr}
+    .modal-media{background:#081126; display:grid; place-items:center; padding:18px}
+    .modal-media img{width:100%; height:auto; object-fit:contain}
+    .modal-info{padding:18px 18px 22px}
+    .modal-h{font-size:22px; margin:0 0 8px; font-weight:800}
+    .modal-p{color:var(--muted); margin:0 0 12px; line-height:1.6}
+    .modal-actions{display:flex; gap:10px; flex-wrap:wrap}
+    .close-x{position:absolute; top:12px; right:12px; background:#0b1426; border:1px solid rgba(255,255,255,.12);
+      color:var(--text); border-radius:10px; padding:8px 10px; cursor:pointer;}
+
+    /* Secciones */
+    section{padding:22px 0}
+    h2{margin:0 0 12px; letter-spacing:.2px}
+    .about, .contact{background:#0d1830; border:1px solid rgba(255,255,255,.06); border-radius: var(--radius); padding:18px; box-shadow: var(--shadow);}
+    .contact form{display:grid; gap:10px; grid-template-columns:1fr 1fr}
+    .contact form textarea{grid-column:1 / -1; min-height:120px; resize:vertical}
+    input, textarea, select{
+      background:#09142a; color:var(--text); border:1px solid rgba(255,255,255,.12);
+      border-radius:10px; padding:10px 12px; outline:none;
+    }
+    .submit{justify-self:start; grid-column:1 / -1}
+    footer{color:var(--muted); text-align:center; padding:24px 0 40px}
+
+    /* Checkout Modal */
+    .checkout-modal .modal-card{width:min(980px,96%)}
+    .checkout-wrap{display:grid; grid-template-columns:1.2fr .8fr;}
+    .ck-section{padding:18px; border-right:1px solid rgba(255,255,255,.06)}
+    .ck-section:last-child{border-right:none}
+    .ck-title{font-weight:800; margin:0 0 10px}
+    .form-grid{display:grid; grid-template-columns: 1fr 1fr; gap:10px;}
+    .form-grid .full{grid-column:1 / -1}
+    .radio-row{display:flex; gap:10px; flex-wrap:wrap}
+    .pay-card{
+      display:flex; gap:10px; align-items:center; padding:10px 12px; background:#0b152b;
+      border:1px solid rgba(255,255,255,.12); border-radius:12px; cursor:pointer; user-select:none;
+    }
+    .pay-card input{accent-color:#22c55e}
+    .subtle{color:var(--muted); font-size:12px}
+    .card-fields{display:none; margin-top:8px; padding:10px; border:1px dashed rgba(255,255,255,.2); border-radius:12px;}
+    .cheque-fields{display:none; margin-top:8px}
+    .summary{display:grid; gap:8px}
+    .summary-list{border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:10px; background:#0b152b; max-height:240px; overflow:auto}
+    .summary-row{display:flex; justify-content:space-between; gap:8px}
+    .total{font-weight:800; font-size:18px}
+    .place-order{margin-top:8px; width:100%; padding:12px; border-radius:12px; border:none; font-weight:800; cursor:pointer; background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#001018}
+    .err{color:#fecaca; background:#7f1d1d; border:1px solid #ef4444; padding:8px 10px; border-radius:10px; display:none; margin-bottom:8px}
+
+    /* Responsive */
+    @media (max-width: 880px){
+      .hero{grid-template-columns:1fr}
+      .modal-inner{grid-template-columns:1fr}
+      .contact form{grid-template-columns:1fr}
+      .checkout-wrap{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="container nav">
+      <a class="brand" href="#inicio" aria-label="BLACKSHOP inicio">
+        <div class="brand-logo">
+          <img src="imagenes/logo/blackshop.png" alt="Blackshop Logo">
+        </div>
+        <span class="brand-name">BLACKSHOP</span>
+      </a>
+
+      <div class="nav-fill">
+        <div class="searchbar" role="search">
+          <svg class="i-left" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m21 21-4.35-4.35M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"/></svg>
+          <input id="q" type="search" placeholder="Buscar camisetas, zapatillas, balones…" />
+          <svg id="clear" class="i-right" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18 18 6M6 6l12 12"/></svg>
+        </div>
+      </div>
+
+      <button class="btn-icon" onclick="scrollToSection('catalogo')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h-2l-1 2h2l3.6 7.59-1.35 2.44a2 2 0 0 0 1.75 2.97h9v-2h-8.42a.25.25 0 0 1-.22-.37L12.1 14H18a2 2 0 0 0 1.8-1.1l3.1-6.2A1 1 0 0 0 22 5H8.31L7.27 3.11A2 2 0 0 0 5.5 2H2v2h3.5l1.5 3"/></svg>
+        Ver productos
+      </button>
+
+      <button class="btn-icon cart-btn" onclick="toggleCart(true)" aria-label="Abrir carrito">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4h-2l-1 2h2l3.6 7.59-1.35 2.44a2 2 0 0 0 1.75 2.97h9v-2h-8.42a.25.25 0 0 1-.22-.37L12.1 14H18a2 2 0 0 0 1.8-1.1l3.1-6.2A1 1 0 0 0 22 5H8.31L7.27 3.11A2 2 0 0 0 5.5 2H2v2h3.5l1.5 3"/></svg>
+        Carrito
+        <span id="badge" class="badge" aria-live="polite">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Hero -->
+  <header id="inicio" class="container hero" role="banner">
+    <div class="hero-card">
+      <h1>Rinde al máximo con equipo de élite</h1>
+      <p>Importados, originales y listos para la cancha. Fútbol, basket y entrenamiento en un solo lugar.</p>
+      <div class="cta">
+        <button class="btn" onclick="scrollToSection('catalogo')">Comprar ahora</button>
+        <a class="btn alt" href="#nosotros">Conócenos</a>
+      </div>
+    </div>
+    <div class="hero-art">
+      <img src="imagenes/zapatas/mercurial.png" alt="Zapatillas de fútbol Nike Mercurial">
+    </div>
+  </header>
+
+  <!-- Productos Destacados -->
+  <section class="container" id="productos">
+    <div class="toolbar">
+      <h2>Destacados</h2>
+      <div class="chips" id="chips-destacados">
+        <button class="chip active" data-cat="all">Todo</button>
+        <button class="chip" data-cat="camisetas">Camisetas</button>
+        <button class="chip" data-cat="zapatillas">Zapatillas</button>
+        <button class="chip" data-cat="balones">Balones</button>
+        <button class="chip" data-cat="accesorios">Accesorios</button>
+      </div>
+    </div>
+    <div class="grid" id="grid-destacados" aria-live="polite"></div>
+  </section>
+
+  <!-- Catálogo -->
+  <section class="container" id="catalogo">
+    <div class="toolbar">
+      <h2>Catálogo</h2>
+      <span class="note">Tips: usa el buscador ↑ o filtra por categoría ↓</span>
+    </div>
+    <div class="chips" id="chips-catalogo" style="margin-bottom:10px">
+      <button class="chip active" data-cat="all">Todo</button>
+      <button class="chip" data-cat="camisetas">Camisetas</button>
+      <button class="chip" data-cat="zapatillas">Zapatillas</button>
+      <button class="chip" data-cat="balones">Balones</button>
+      <button class="chip" data-cat="accesorios">Accesorios</button>
+    </div>
+    <div class="grid" id="grid-catalogo" aria-live="polite"></div>
+  </section>
+
+  <!-- Sobre Nosotros -->
+  <section class="container about" id="nosotros">
+    <h2>Sobre BLACKSHOP</h2>
+    <p><strong>BLACKSHOP S. DE R.L. DE C.F.</strong> es una tienda salvadoreña enfocada en equiparte con lo mejor para tu rendimiento. Seleccionamos artículos deportivos de calidad para fútbol, baloncesto y entrenamiento, con atención cercana y envíos rápidos.</p>
+  </section>
+
+  <!-- Contacto -->
+  <section class="container contact" id="contacto">
+    <h2>Contacto</h2>
+    <form onsubmit="event.preventDefault(); alert('¡Gracias! Te contactamos pronto.'); this.reset();">
+      <input type="text" placeholder="Nombre" required />
+      <input type="email" placeholder="Correo" required />
+      <textarea placeholder="Mensaje" required></textarea>
+      <button class="btn submit" type="submit">Enviar</button>
+    </form>
+  </section>
+
+  <footer class="container">
+    © <span id="year"></span> BLACKSHOP. Todos los derechos reservados.
+  </footer>
+
+  <!-- Drawer Carrito -->
+  <aside id="drawer" class="drawer" aria-hidden="true" aria-label="Carrito de compras">
+    <div class="drawer-header">
+      <strong>Tu carrito</strong>
+      <button class="btn-icon" onclick="toggleCart(false)">Cerrar ✕</button>
+    </div>
+    <div id="cart-body" class="drawer-body">
+      <p class="empty">Tu carrito está vacío. ¡Agrega productos! ⚽🏀</p>
+    </div>
+    <div class="drawer-footer">
+      <div class="sum-row"><span>Subtotal</span> <span id="subtotal">$0.00</span></div>
+      <button class="checkout" onclick="openCheckout()">Proceder al pago</button>
+      <span class="note">* Envío y descuentos se calculan al finalizar.</span>
+    </div>
+  </aside>
+
+  <!-- Modal Quick View -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-label="Vista rápida de producto">
+    <div class="modal-card">
+      <button class="close-x" onclick="closeModal()">Cerrar ✕</button>
+      <div class="modal-inner">
+        <div class="modal-media"><img id="m-img" alt=""></div>
+        <div class="modal-info">
+          <h3 class="modal-h" id="m-title"></h3>
+          <p class="modal-p" id="m-desc"></p>
+          <p class="price" id="m-price"></p>
+          <div class="modal-actions">
+            <button class="btn" id="m-add">Agregar al carrito</button>
+            <button class="btn alt" onclick="closeModal()">Seguir viendo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHECKOUT -->
+  <div id="checkout" class="modal checkout-modal" role="dialog" aria-modal="true" aria-label="Finalizar compra">
+    <div class="modal-card">
+      <button class="close-x" onclick="closeCheckout()">Cerrar ✕</button>
+      <div class="checkout-wrap">
+        <!-- Datos de envío -->
+        <div class="ck-section">
+          <h3 class="ck-title">Datos de envío</h3>
+          <div id="ck-err" class="err">Revisa los campos marcados.</div>
+          <form id="checkout-form" class="form-grid">
+            <input id="name" class="full" placeholder="Nombre completo *" required>
+            <input id="phone" placeholder="Teléfono *" required>
+            <input id="email" placeholder="Correo (opcional)" type="email">
+            <input id="address" class="full" placeholder="Dirección exacta *" required>
+            <input id="refs" class="full" placeholder="Referencias (punto de referencia, entre calles, etc.)">
+            <input id="city" placeholder="Ciudad / Municipio *" required>
+            <input id="state" placeholder="Departamento *" required>
+
+            <div class="full">
+              <h4 style="margin:.4rem 0">Método de pago</h4>
+              <div class="radio-row" role="radiogroup" aria-label="Método de pago">
+                <label class="pay-card"><input type="radio" name="pay" value="tarjeta" checked> Tarjeta</label>
+                <label class="pay-card"><input type="radio" name="pay" value="contra"> Efectivo contra entrega</label>
+                <label class="pay-card"><input type="radio" name="pay" value="cheque"> Cheque</label>
+              </div>
+
+              <!-- TARJETA -->
+              <div id="cardFields" class="card-fields">
+                <input id="cc-number" class="full" placeholder="Número de tarjeta *" inputmode="numeric" maxlength="19">
+                <div class="form-grid" style="grid-template-columns:1fr 1fr; gap:10px; margin-top:8px">
+                  <input id="cc-exp" placeholder="MM/AA *" maxlength="5" inputmode="numeric">
+                  <input id="cc-cvv" placeholder="CVV *" maxlength="4" inputmode="numeric">
+                </div>
+                <span class="subtle">Tus datos no se envían a ningún procesador en esta demo.</span>
+              </div>
+
+              <!-- CONTRA ENTREGA -->
+              <div id="codFields" class="card-fields" style="display:none">
+                <label style="display:flex; gap:8px; align-items:center">
+                  <input id="cod-change" type="checkbox"> ¿Necesitas cambio?
+                </label>
+              </div>
+
+              <!-- CHEQUE -->
+              <div id="chequeFields" class="cheque-fields">
+                <input id="cheque-info" class="full" placeholder="Banco y Nº de cheque (opcional)">
+                <span class="subtle">Se verifica identidad al entregar.</span>
+              </div>
+            </div>
+
+            <button id="place" class="place-order full" type="submit">Confirmar pedido</button>
+            <span class="subtle full">Al confirmar aceptas nuestros términos y políticas.</span>
+          </form>
+        </div>
+
+        <!-- Resumen -->
+        <div class="ck-section">
+          <h3 class="ck-title">Resumen</h3>
+          <div class="summary">
+            <div id="summary-list" class="summary-list"></div>
+            <div class="summary-row"><span>Subtotal</span><strong id="s-sub">$0.00</strong></div>
+            <div class="summary-row"><span>Envío</span><span id="s-ship">Calculado al entregar</span></div>
+            <div class="summary-row total"><span>Total</span><span id="s-total">$0.00</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ========= Datos de productos (de tu index) ========= */
+const PRODUCTS = [
+  {id:'rm-shirt',  name:'Camiseta Real Madrid', price:30,  cat:'camisetas', img:'imagenes/realMadrid/madrid.jpg',         desc:'Tallas S-XL · Blanco · Poliéster · Fútbol'},
+  {id:'barca-shirt',name:'Camiseta Barcelona',    price:32,  cat:'camisetas', img:'imagenes/barcelona/barca.jpg',         desc:'Tallas S-XL · Azul/Grana · Poliéster · Fútbol'},
+  {id:'slv-shirt',  name:'Camiseta Selecta',      price:28,  cat:'camisetas', img:'imagenes/selecta/selecta.webp',        desc:'Tallas S-XL · Azul · Poliéster · Fútbol'},
+
+  {id:'nike-mer',   name:'Zapatillas Nike Fútbol',price:60,  cat:'zapatillas',img:'imagenes/zapatas/mercurial.png',       desc:'Talla 38–44 · Negro/Blanco · Sintético · Fútbol'},
+  {id:'adidas-bb',  name:'Zapatillas Adidas Basket',price:70,cat:'zapatillas',img:'imagenes/realMadrid/harden-volume-9.avif', desc:'Talla 38–44 · Blanco · Sintético · Basket'},
+
+  {id:'ball-adi',   name:'Balón Fútbol Adidas',   price:25,  cat:'balones',   img:'imagenes/realMadrid/champioons.jpg',   desc:'Talla 5 · Blanco/Negro · PU · Fútbol'},
+  {id:'ball-spa',   name:'Balón Basket Spalding', price:35,  cat:'balones',   img:'imagenes/realMadrid/spalding.jpg',     desc:'Talla 7 · Naranja · Goma · Baloncesto'},
+
+  {id:'gk-gloves',  name:'Guantes Portero',       price:20,  cat:'accesorios',img:'imagenes/realMadrid/ADIDAS-PREDATOR-PRO-HYBRID-4.webp', desc:'Tallas S-L · Negro/Verde · Látex'},
+
+  {id:'knee',       name:'Rodilleras Basket',     price:18,  cat:'accesorios',img:'imagenes/realMadrid/rodilleras.webp',  desc:'Talla única · Negro · Neopreno'},
+  {id:'short',      name:'Short Deportivo',       price:22,  cat:'accesorios',img:'imagenes/realMadrid/short.jpg', desc:'S-XL · Negro/Azul · Poliéster'},
+  {id:'pants',      name:'Pants Deportivos',      price:28,  cat:'accesorios',img:'imagenes/realMadrid/pants.webp', desc:'S-XL · Negro/Gris · Algodón'},
+  {id:'jacket',     name:'Chumpa Deportiva',      price:40,  cat:'accesorios',img:'imagenes/realMadrid/sueter.webp', desc:'S-XL · Azul · Poliéster'},
+  {id:'socks',      name:'Calcetas Fútbol',       price:10,  cat:'accesorios',img:'imagenes/realMadrid/medias.avif', desc:'Talla única · Blanco/Azul · Algodón'},
+  {id:'cap',        name:'Gorra Deportiva',       price:15,  cat:'accesorios',img:'imagenes/realMadrid/gorra.avif', desc:'Ajustable · Negro · Algodón'},
+  {id:'bag',        name:'Maleta Deportiva',      price:45,  cat:'accesorios',img:'imagenes/realMadrid/maleta.webp', desc:'Grande · Azul/Negro · Nylon'}
+];
+
+/* ========= Utils ========= */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+const fmt = n => `$${n.toFixed(2)}`;
+$('#year').textContent = new Date().getFullYear();
+
+/* ========= Render de tarjetas ========= */
+function productCard(p){
+  return `
+  <article class="card" data-id="${p.id}" data-cat="${p.cat}" data-name="${p.name.toLowerCase()}">
+    <div class="thumb"><img src="${p.img}" alt="${p.name}"></div>
+    <div class="title">${p.name}</div>
+    <div class="meta">
+      <span class="price">${fmt(p.price)}</span>
+      <div class="actions">
+        <button class="btn-sm" onclick="quickView('${p.id}')">Ver</button>
+        <button class="btn-sm btn-primary" onclick="addToCart('${p.id}')">Agregar</button>
+      </div>
+    </div>
+  </article>`;
+}
+function renderGrids(){
+  $('#grid-destacados').innerHTML = PRODUCTS.slice(0,6).map(productCard).join('');
+  $('#grid-catalogo').innerHTML = PRODUCTS.map(productCard).join('');
+}
+renderGrids();
+
+/* ========= Filtros/búsqueda ========= */
+function bindChips(scopeId, gridId){
+  const grid = $(gridId);
+  $$(scopeId+' .chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      $$(scopeId+' .chip').forEach(c=>c.classList.remove('active'));
+      chip.classList.add('active');
+      const cat = chip.dataset.cat;
+      [...grid.children].forEach(card=>{
+        const is = (cat==='all') || (card.dataset.cat===cat);
+        card.style.display = is ? '' : 'none';
+      });
+    });
+  });
+}
+bindChips('#chips-destacados', '#grid-destacados');
+bindChips('#chips-catalogo', '#grid-catalogo');
+
+const q = $('#q'), clearBtn = $('#clear');
+q.addEventListener('input', ()=>{
+  const term = q.value.trim().toLowerCase();
+  ['#grid-destacados','#grid-catalogo'].forEach(id=>{
+    [...$(id).children].forEach(card=>{
+      const hits = card.dataset.name.includes(term);
+      card.style.display = hits ? '' : 'none';
+    });
+  });
+});
+clearBtn.addEventListener('click', ()=>{ q.value=''; q.dispatchEvent(new Event('input')); });
+
+/* ========= Modal Vista Rápida ========= */
+function quickView(id){
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  $('#m-img').src = p.img; $('#m-img').alt = p.name;
+  $('#m-title').textContent = p.name;
+  $('#m-desc').textContent  = p.desc;
+  $('#m-price').textContent = fmt(p.price);
+  $('#m-add').onclick = ()=>{ addToCart(p.id); closeModal(); };
+  openModal();
+}
+function openModal(){ $('#modal').classList.add('open'); }
+function closeModal(){ $('#modal').classList.remove('open'); }
+$('#modal').addEventListener('click', (e)=>{ if(e.target.id==='modal') closeModal(); });
+
+/* ========= Carrito ========= */
+const STORAGE_KEY = 'blackshop_cart_v1';
+let CART = loadCart();
+
+function loadCart(){
+  try{ return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch{ return []; }
+}
+function saveCart(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(CART));
+  updateBadge(); renderCart(); refreshSummary();
+}
+function updateBadge(){
+  const count = CART.reduce((a,b)=>a+b.qty,0);
+  $('#badge').textContent = count;
+}
+function addToCart(id){
+  const p = PRODUCTS.find(x=>x.id===id);
+  if(!p) return;
+  const i = CART.findIndex(x=>x.id===id);
+  if(i>-1) CART[i].qty += 1;
+  else CART.push({id:p.id, name:p.name, price:p.price, img:p.img, qty:1});
+  saveCart(); toast(`${p.name} agregado al carrito`);
+}
+function removeFromCart(id){
+  CART = CART.filter(x=>x.id!==id);
+  saveCart();
+}
+function changeQty(id, delta){
+  const i = CART.findIndex(x=>x.id===id);
+  if(i<0) return;
+  CART[i].qty += delta;
+  if(CART[i].qty<=0) CART.splice(i,1);
+  saveCart();
+}
+function subtotal(){ return CART.reduce((t,i)=> t + i.price*i.qty, 0); }
+function renderCart(){
+  const body = $('#cart-body');
+  if(CART.length===0){
+    body.innerHTML = '<p class="empty">Tu carrito está vacío. ¡Agrega productos! ⚽🏀</p>';
+  }else{
+    body.innerHTML = CART.map(ci=>`
+      <div class="cart-item">
+        <img src="${ci.img}" alt="${ci.name}">
+        <div>
+          <div class="ci-title">${ci.name}</div>
+          <div class="qty">
+            <button aria-label="Disminuir" onclick="changeQty('${ci.id}',-1)">–</button>
+            <span>${ci.qty}</span>
+            <button aria-label="Aumentar" onclick="changeQty('${ci.id}',1)">+</button>
+          </div>
+        </div>
+        <div class="ci-right">
+          <div class="ci-price">${fmt(ci.price*ci.qty)}</div>
+          <button class="remove" onclick="removeFromCart('${ci.id}')">Quitar</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  $('#subtotal').textContent = fmt(subtotal());
+}
+function toggleCart(open){
+  const dr = $('#drawer');
+  if(open) dr.classList.add('open');
+  else dr.classList.remove('open');
+  dr.setAttribute('aria-hidden', !open);
+}
+updateBadge(); renderCart();
+
+/* ========= Checkout modal ========= */
+function openCheckout(){
+  if(!CART.length){ alert('Agrega productos al carrito antes de continuar.'); return; }
+  $('#checkout').classList.add('open');
+  refreshSummary();
+}
+function closeCheckout(){ $('#checkout').classList.remove('open'); }
+$('#checkout').addEventListener('click', (e)=>{ if(e.target.id==='checkout') closeCheckout(); });
+
+function refreshSummary(){
+  const list = $('#summary-list');
+  if(!list) return;
+  if(!CART.length){ list.innerHTML = '<div class="subtle">No hay productos.</div>'; }
+  else {
+    list.innerHTML = CART.map(i=>`
+      <div class="summary-row">
+        <span>${i.qty} × ${i.name}</span>
+        <span>${fmt(i.price*i.qty)}</span>
+      </div>
+    `).join('');
+  }
+  $('#s-sub').textContent = fmt(subtotal());
+  $('#s-total').textContent = fmt(subtotal()); // envío a calcular al entregar
+}
+
+/* Pago: mostrar/ocultar campos según método */
+const payRadios = ()=>[...document.querySelectorAll('input[name="pay"]')];
+function setPayUI(){
+  const val = (payRadios().find(r=>r.checked)||{}).value;
+  $('#cardFields').style.display   = val==='tarjeta' ? 'block' : 'none';
+  $('#codFields').style.display    = val==='contra'  ? 'block' : 'none';
+  $('#chequeFields').style.display = val==='cheque'  ? 'block' : 'none';
+}
+document.addEventListener('change', (e)=>{ if(e.target.name==='pay') setPayUI(); });
+setPayUI();
+
+/* Form: helpers */
+function onlyDigits(s){ return (s||'').replace(/\D/g,''); }
+function luhnOk(num){
+  num = onlyDigits(num);
+  if(num.length < 12) return false;
+  let sum=0, alt=false;
+  for(let i=num.length-1;i>=0;i--){
+    let n = parseInt(num[i],10);
+    if(alt){ n*=2; if(n>9) n-=9; }
+    sum+=n; alt = !alt;
+  }
+  return sum%10===0;
+}
+
+/* Guardar pedido (demo) */
+function saveOrder(order){
+  const key = 'blackshop_orders';
+  const list = JSON.parse(localStorage.getItem(key)||'[]');
+  list.push(order);
+  localStorage.setItem(key, JSON.stringify(list));
+}
+
+/* Submit checkout */
+$('#checkout-form').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const err = $('#ck-err');
+
+  const pay = (payRadios().find(r=>r.checked)||{}).value;
+  const name = $('#name').value.trim();
+  const phone = $('#phone').value.trim();
+  const email = $('#email').value.trim();
+  const address = $('#address').value.trim();
+  const refs = $('#refs').value.trim();
+  const city = $('#city').value.trim();
+  const state = $('#state').value.trim();
+
+  // Validaciones básicas
+  let valid = true;
+  if(!name || !phone || !address || !city || !state) valid = false;
+
+  let cardData = null, chequeData=null, codData=null;
+
+  if(pay==='tarjeta'){
+    const cc = $('#cc-number').value.trim();
+    const exp = $('#cc-exp').value.trim();
+    const cvv = $('#cc-cvv').value.trim();
+    // Validar tarjeta
+    if(!luhnOk(cc)) valid = false;
+    if(!/^\d{2}\/\d{2}$/.test(exp)) valid = false;
+    if(!/^\d{3,4}$/.test(cvv)) valid = false;
+    cardData = { last4: onlyDigits(cc).slice(-4), exp, cvvLen: cvv.length };
+  }else if(pay==='cheque'){
+    chequeData = { info: $('#cheque-info').value.trim() };
+  }else if(pay==='contra'){
+    codData = { necesitaCambio: $('#cod-change').checked };
+  }
+
+  if(!valid){
+    err.style.display='block';
+    setTimeout(()=> err.style.display='none', 2500);
+    return;
+  }
+
+  const order = {
+    ts: new Date().toISOString(),
+    customer: { name, phone, email, address, refs, city, state },
+    items: CART.map(i=>({id:i.id,name:i.name,qty:i.qty,price:i.price})),
+    subtotal: subtotal(),
+    payment: { method: pay, cardData, chequeData, codData }
+  };
+  saveOrder(order);
+
+  // “Procesar” pedido (demo)
+  alert(
+`¡Pedido confirmado!
+Cliente: ${name}
+Método: ${pay==='tarjeta'?'Tarjeta ****'+(cardData.last4||''):pay==='contra'?'Contra entrega': 'Cheque'}
+Total: ${fmt(subtotal())}
+Envío: Se coordina con el número ${phone}.
+¡Gracias por comprar en BLACKSHOP!`
+  );
+
+  // Reset
+  CART = [];
+  saveCart();
+  closeCheckout();
+  toggleCart(false);
+});
+
+/* ========= Scrolling ========= */
+function scrollToSection(id){ document.getElementById(id)?.scrollIntoView({behavior:'smooth'}); }
+
+/* ========= Toast mínimo ========= */
+let toastEl;
+function toast(msg){
+  if(!toastEl){
+    toastEl = document.createElement('div');
+    toastEl.style.cssText = `
+      position:fixed; left:50%; bottom:26px; transform:translateX(-50%);
+      background:linear-gradient(135deg,var(--brand),var(--brand-2)); color:#001018;
+      padding:10px 14px; border-radius:999px; font-weight:800; box-shadow:var(--shadow); z-index:70;
+    `;
+    document.body.appendChild(toastEl);
+  }
+  toastEl.textContent = msg;
+  toastEl.style.opacity = '1';
+  setTimeout(()=>toastEl.style.opacity='0', 1600);
+}
+</script>
+</body>
+</html>
